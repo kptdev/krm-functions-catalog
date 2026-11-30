@@ -22,6 +22,7 @@ GOLANGCI_LINT_VERSION ?= 2.12.2
 
 # Edit this list to contain all go functions
 FUNCTIONS := \
+	analyze-deps \
 	annotate-apply-time-mutations \
 	apply-replacements \
 	apply-setters \
