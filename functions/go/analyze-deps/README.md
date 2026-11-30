@@ -18,23 +18,43 @@ a validation pipeline stops.
 ## Usage
 
 This function can be used with any KRM function orchestrator (e.g. kpt). It
-doesn't take a functionConfig.
+works without a functionConfig. To change its defaults, see
+[FunctionConfig](#functionconfig) below.
+
+Add it to the `validators` section of the package's Kptfile:
+
+```yaml
+apiVersion: kpt.dev/v1
+kind: Kptfile
+metadata:
+  name: my-pkg
+pipeline:
+  validators:
+    - image: ghcr.io/kptdev/krm-functions-catalog/analyze-deps:latest
+```
+
+Or run it once:
 
 ```shell
-$ kpt fn render my-pkg --image ghcr.io/kptdev/krm-functions-catalog/analyze-deps:latest
+$ kpt fn eval my-pkg --image ghcr.io/kptdev/krm-functions-catalog/analyze-deps:latest
 ```
 
 ### What it checks
 
 - **Namespace:** A resource in a namespace needs a `Namespace` resource with
-  that name in the package.
+  that name in the package. The built-in namespaces `default`, `kube-system`,
+  `kube-public`, and `kube-node-lease` are never checked.
 - **ConfigMap and Secret in Deployments and StatefulSets:** A Deployment or
-  StatefulSet container, or init container, that reads a ConfigMap or Secret
-  through `env` `valueFrom` or `envFrom` needs that ConfigMap or Secret in the
-  same namespace. References marked `optional: true` are skipped.
+  StatefulSet (in the `apps` group) container, or init container, that reads a
+  ConfigMap or Secret through `env` `valueFrom` or `envFrom` needs that ConfigMap
+  or Secret in the same namespace. References marked `optional: true` are skipped.
 - **`config.kubernetes.io/depends-on`:** Each reference in the annotation needs
   a resource in the package. The annotation is a comma-delimited list, and
-  surrounding spaces around each reference are ignored.
+  surrounding spaces around each reference are ignored. See the
+  [kpt reference](https://kpt.dev/reference/annotations/depends-on/).
+
+Each resource that has a missing reference gets its own finding, so a target
+referred to by two resources is reported twice.
 
 A resource reference in `depends-on` has one of these forms. The core group is
 written as an empty string:
@@ -57,6 +77,8 @@ change them, give it a custom resource of kind `AnalyzeDeps`:
   never checked.
 - `severity`: `error` (the default) or `warning`. With `warning`, each finding is
   reported as a warning, and the function succeeds.
+
+An unknown `severity` value fails the function with an error that names the value.
 
 Every reference is checked, and every finding is reported, before the function
 returns. One bad reference doesn't stop the others.
