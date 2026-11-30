@@ -15,14 +15,21 @@
 package main
 
 import (
+	_ "embed"
 	"os"
 
 	"github.com/kptdev/kpt/api/kubeobject"
 	"github.com/kptdev/krm-functions-sdk/go/fn"
 )
 
+//go:embed README.md
+var readme []byte
+
+//go:embed metadata.yaml
+var metadata []byte
+
 func main() {
-	if err := fn.AsMain(kubeobject.ResourceListProcessorFunc(noOp)); err != nil {
+	if err := fn.AsMain(kubeobject.ResourceListProcessorFunc(noOp), fn.WithDocs(readme, metadata)); err != nil {
 		os.Exit(1)
 	}
 }
