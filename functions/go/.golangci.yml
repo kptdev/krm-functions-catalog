@@ -23,8 +23,6 @@ linters:
     - unused
   exclusions:
     generated: lax
-    paths:
-      - "generated/*"
     rules:
       - path: _test\.go
         linters:

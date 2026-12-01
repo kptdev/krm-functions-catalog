@@ -61,8 +61,6 @@ list-functions: ## Print Go KRM function names (FUNCTIONS), one per line
 
 # Targets for running all function tests
 FUNCTION_TESTS := $(patsubst %,%-TEST,$(FUNCTIONS))
-# Targets for generating all functions docs
-FUNCTION_GENERATE_DOCS := $(patsubst %,%-GENERATE,$(FUNCTIONS))
 
 # Targets to build functions
 FUNCTION_BUILDS := $(patsubst %,%-BUILD,$(FUNCTIONS))
@@ -80,47 +78,38 @@ help: ## Print this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
 
 .PHONY: verify
-verify: generate $(FUNCTIONS) ## Verify all functions
+verify: $(FUNCTIONS) ## Verify all functions
 
 .PHONY: $(FUNCTIONS)
 $(FUNCTIONS):
 	$(MAKE) CURRENT_FUNCTION=$@ func-verify
 
 .PHONY: test
-test: generate $(FUNCTION_TESTS) ## Run unit tests for all functions
+test: $(FUNCTION_TESTS) ## Run unit tests for all functions
 
 .PHONY: $(FUNCTION_TESTS)
-$(FUNCTION_TESTS): | generate
+$(FUNCTION_TESTS):
 	$(MAKE) CURRENT_FUNCTION=$(subst -TEST,,$@) func-test
 
-generate: install-mdtogo generate-docs
-
-.PHONY: generate-docs
-generate-docs: $(FUNCTION_GENERATE_DOCS) ## Generate docs for all functions
-
-.PHONY: $(FUNCTION_GENERATE_DOCS)
-$(FUNCTION_GENERATE_DOCS): | install-mdtogo
-	$(MAKE) CURRENT_FUNCTION=$(subst -GENERATE,,$@) docs-generate
-
 .PHONY: build
-build: generate $(FUNCTION_BUILDS) ## Build all function images. 'TAG' env is used to specify tag. 'dev' will be used if not set.
+build: $(FUNCTION_BUILDS) ## Build all function images. 'TAG' env is used to specify tag. 'dev' will be used if not set.
 
 .PHONY: build-no-verify
-build-no-verify: generate $(FUNCTION_BUILDS_NO_VERIFY)
+build-no-verify: $(FUNCTION_BUILDS_NO_VERIFY)
 
 .PHONY: $(FUNCTION_BUILDS)
-$(FUNCTION_BUILDS): | generate
+$(FUNCTION_BUILDS):
 	$(MAKE) CURRENT_FUNCTION=$(subst -BUILD,,$@) TAG=$(TAG) DEFAULT_CR=$(DEFAULT_CR) func-build
 
 .PHONY: $(FUNCTION_BUILDS_NO_VERIFY)
-$(FUNCTION_BUILDS_NO_VERIFY): | generate
+$(FUNCTION_BUILDS_NO_VERIFY):
 	$(MAKE) CURRENT_FUNCTION=$(subst -BUILD-NO-VERIFY,,$@) TAG=$(TAG) DEFAULT_CR=$(DEFAULT_CR) func-build-no-verify
 
 .PHONY: format
-format: generate $(FUNCTION_FORMATS)
+format: $(FUNCTION_FORMATS)
 
 .PHONY: $(FUNCTION_FORMATS)
-$(FUNCTION_FORMATS): | generate
+$(FUNCTION_FORMATS):
 	$(MAKE) CURRENT_FUNCTION=$(subst -FORMAT,,$@) TAG=$(TAG) DEFAULT_CR=$(DEFAULT_CR) func-format
 
 .PHONY: push
@@ -130,14 +119,10 @@ push: $(FUNCTION_PUSH) ## Push images to registry. WARN: This operation should o
 $(FUNCTION_PUSH):
 	$(MAKE) CURRENT_FUNCTION=$(subst -PUSH,,$@) TAG=$(TAG) DEFAULT_CR=$(DEFAULT_CR) func-push
 
-.PHONY: install-mdtogo
-install-mdtogo:
-	go install github.com/kptdev/kpt/mdtogo@main
-
 # Recipes for individual function
-.PHONY: func-fix func-vet func-fmt func-test func-lint func-build func-push func-verify docs-generate func-format
+.PHONY: func-fix func-vet func-fmt func-test func-lint func-build func-push func-verify func-format
 func-verify: func-format func-test
-func-format: docs-generate func-fix func-vet func-fmt func-lint
+func-format: func-fix func-vet func-fmt func-lint
 
 func-fix:
 	cd $(CURRENT_FUNCTION) && go fix -omitzero=false ./...
@@ -177,8 +162,3 @@ func-push:
 		echo "Error: $(CURRENT_FUNCTION) is not a valid listed function!"; \
 		exit 1; \
 	fi
-
-docs-generate:
-	$(GOBIN)/mdtogo $(CURRENT_FUNCTION) $(CURRENT_FUNCTION)/generated --license=none --strategy=cmdDocs
-	find $(CURRENT_FUNCTION)/generated -name '*.go' -exec sed -i '/./,$$!d' {} +
-
