@@ -31,6 +31,41 @@ const (
 	severityWarning = "warning"
 )
 
+// defaultNamespace is the namespace of a namespaced resource that omits metadata.namespace.
+const defaultNamespace = "default"
+
+// clusterScopedKinds have no namespace. Their keys have an empty namespace, whatever
+// the manifest says. Kinds not listed are treated as namespaced, so a cluster-scoped
+// custom resource must be added here to be matched correctly.
+var clusterScopedKinds = map[string]bool{
+	"Namespace":                true,
+	"Node":                     true,
+	"PersistentVolume":         true,
+	"StorageClass":             true,
+	"PriorityClass":            true,
+	"ClusterRole":              true,
+	"ClusterRoleBinding":       true,
+	"CustomResourceDefinition": true,
+}
+
+// normalizeNamespace returns the namespace that identifies a resource. An omitted
+// namespace on a namespaced kind means the default namespace, so the same resource has
+// the same key however it is written.
+func normalizeNamespace(kind, namespace string) string {
+	if clusterScopedKinds[kind] {
+		return ""
+	}
+	if namespace == "" {
+		return defaultNamespace
+	}
+	return namespace
+}
+
+// nsOf returns the normalized namespace of a resource.
+func nsOf(o *kubeobject.KubeObject) string {
+	return normalizeNamespace(o.GetKind(), o.GetNamespace())
+}
+
 // builtinNamespaces exist in every cluster, so a resource in one of them never
 // needs a Namespace resource in the package.
 var builtinNamespaces = map[string]bool{
@@ -82,15 +117,26 @@ func (a *AnalyzeDeps) Run(_ *fn.Context, _ *kubeobject.KubeObject, items kubeobj
 
 	for _, o := range objects {
 		refs, malformed := references(o, a.SkipNamespaceCheck)
+
+		// Deduplicate within this referrer only, so that one target referred to
+		// by several resources still gets one finding per referrer.
+		seenRefs := map[resourceKey]bool{}
 		for _, ref := range refs {
-			if present[ref] {
+			if present[ref] || seenRefs[ref] {
 				continue
 			}
+			seenRefs[ref] = true
 			*results = append(*results, kubeobject.ConfigObjectResult(
 				fmt.Sprintf("%s not found in the package, but referenced by %s", describeKey(ref), describe(o)),
 				o, severity))
 		}
+
+		seenMalformed := map[string]bool{}
 		for _, s := range malformed {
+			if seenMalformed[s] {
+				continue
+			}
+			seenMalformed[s] = true
 			*results = append(*results, kubeobject.ConfigObjectResult(
 				fmt.Sprintf("invalid %s reference %q, expected <group>/namespaces/<namespace>/<kind>/<name> or <group>/<kind>/<name>",
 					dependsOnAnnotation, s),
@@ -114,7 +160,7 @@ func (a *AnalyzeDeps) findingSeverity() (kubeobject.Severity, error) {
 // references returns the resources that o refers to, and the depends-on entries
 // that could not be parsed.
 func references(o *kubeobject.KubeObject, skipNamespaceCheck bool) (refs []resourceKey, malformed []string) {
-	if ns := o.GetNamespace(); ns != "" && !skipNamespaceCheck && !builtinNamespaces[ns] {
+	if ns := nsOf(o); ns != "" && !skipNamespaceCheck && !builtinNamespaces[ns] {
 		refs = append(refs, resourceKey{kind: "Namespace", name: ns})
 	}
 	refs = append(refs, podTemplateRefs(o)...)
@@ -155,7 +201,7 @@ func podTemplateRefs(o *kubeobject.KubeObject) []resourceKey {
 		return nil
 	}
 
-	ns := o.GetNamespace()
+	ns := nsOf(o)
 	var refs []resourceKey
 	for _, list := range []kubeobject.SliceSubObjects{podSpec.GetSlice("containers"), podSpec.GetSlice("initContainers")} {
 		for _, c := range list {
@@ -205,11 +251,11 @@ func parseDependsOn(s string) (resourceKey, bool) {
 	parts := strings.Split(s, "/")
 	switch {
 	case len(parts) == 5 && parts[1] == "namespaces":
-		key := resourceKey{group: parts[0], namespace: parts[2], kind: parts[3], name: parts[4]}
-		return key, key.namespace != "" && key.kind != "" && key.name != ""
+		key := resourceKey{group: parts[0], namespace: normalizeNamespace(parts[3], parts[2]), kind: parts[3], name: parts[4]}
+		return key, parts[2] != "" && parts[3] != "" && parts[4] != ""
 	case len(parts) == 3:
-		key := resourceKey{group: parts[0], kind: parts[1], name: parts[2]}
-		return key, key.kind != "" && key.name != ""
+		key := resourceKey{group: parts[0], namespace: normalizeNamespace(parts[1], ""), kind: parts[1], name: parts[2]}
+		return key, parts[1] != "" && parts[2] != ""
 	}
 	return resourceKey{}, false
 }
@@ -217,7 +263,7 @@ func parseDependsOn(s string) (resourceKey, bool) {
 // keyOf returns the key that identifies a resource in the input.
 func keyOf(o *kubeobject.KubeObject) resourceKey {
 	group, _ := kubeobject.ParseGroupVersion(o.GetAPIVersion())
-	return resourceKey{group: group, kind: o.GetKind(), namespace: o.GetNamespace(), name: o.GetName()}
+	return resourceKey{group: group, kind: o.GetKind(), namespace: nsOf(o), name: o.GetName()}
 }
 
 // describeKey returns a human readable form of a reference, for messages.

@@ -206,6 +206,154 @@ metadata:
 			config:   AnalyzeDeps{Severity: severityWarning},
 			wantMsgs: []string{`Secret "db-secret"`, `ConfigMap "app-config"`},
 		},
+		{
+			name: "one missing target referred to several times by one resource is reported once",
+			input: strings.Join([]string{namespaceApp, `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: app
+  annotations:
+    config.kubernetes.io/depends-on: /namespaces/app/Secret/db-secret
+spec:
+  template:
+    spec:
+      containers:
+        - name: web
+          image: nginx
+          env:
+            - name: A
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: a
+            - name: B
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: b
+`}, "---\n"),
+			wantMsgs: []string{`Secret "db-secret" in namespace "app" not found`},
+		},
+		{
+			name: "one missing target referred to by two resources is reported once for each",
+			input: strings.Join([]string{namespaceApp, `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: app
+spec:
+  template:
+    spec:
+      containers:
+        - name: web
+          image: nginx
+          envFrom:
+            - secretRef:
+                name: db-secret
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: db
+  namespace: app
+spec:
+  template:
+    spec:
+      containers:
+        - name: db
+          image: postgres
+          envFrom:
+            - secretRef:
+                name: db-secret
+`}, "---\n"),
+			wantMsgs: []string{
+				`Secret "db-secret" in namespace "app" not found`,
+				`Secret "db-secret" in namespace "app" not found`,
+			},
+		},
+		{
+			name: "omitted namespace on the referrer matches explicit default on the target",
+			input: `apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: settings
+  namespace: default
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  template:
+    spec:
+      containers:
+        - name: web
+          image: nginx
+          envFrom:
+            - configMapRef:
+                name: settings
+`,
+			wantMsgs: nil,
+		},
+		{
+			name: "explicit default on the referrer matches omitted namespace on the target",
+			input: `apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: settings
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: default
+spec:
+  template:
+    spec:
+      containers:
+        - name: web
+          image: nginx
+          envFrom:
+            - configMapRef:
+                name: settings
+`,
+			wantMsgs: nil,
+		},
+		{
+			name: "depends-on with explicit default matches a target with omitted namespace",
+			input: `apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: a
+  annotations:
+    config.kubernetes.io/depends-on: /namespaces/default/ConfigMap/b
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: b
+`,
+			wantMsgs: nil,
+		},
+		{
+			name: "missing target with omitted namespace is reported as default",
+			input: `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  template:
+    spec:
+      containers:
+        - name: web
+          image: nginx
+          envFrom:
+            - configMapRef:
+                name: app-config
+`,
+			wantMsgs: []string{`ConfigMap "app-config" in namespace "default" not found`},
+		},
 	}
 
 	for _, tc := range tests {
