@@ -216,12 +216,22 @@ For each function, its files spread in the follow places:
   your function images.  When you release the function version that tag should 
   have the samples and tests that match the function version.
 
-For golang-based functions, you need to generate some doc related variables from
-the `README.md` by running
+For golang-based functions, `--help` and `--doc` support is provided by the SDK.
+Embed the function's `README.md` and `metadata.yaml` and pass them to
+`fn.AsMain` with `fn.WithDocs`:
 
-```shell
-$ cd functions/go
-$ make generate
+```go
+//go:embed README.md
+var readme []byte
+
+//go:embed metadata.yaml
+var metadata []byte
+
+func main() {
+	if err := fn.AsMain(processor, fn.WithDocs(readme, metadata)); err != nil {
+		os.Exit(1)
+	}
+}
 ```
 
 ### Tests

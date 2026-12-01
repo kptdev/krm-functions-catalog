@@ -1,5 +1,5 @@
 # Copyright 2020 Google LLC
-# Modifications Copyright (C) 2025 OpenInfra Foundation Europe.
+# Modifications Copyright (C) 2025-2026 OpenInfra Foundation Europe.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -53,7 +53,7 @@ build-no-verify: ## Build all function images without formatting and tests.
 	cd functions/go && $(MAKE) build-no-verify -j$(NPROC)
 
 .PHONY: format
-format: ## Run go fix, vet, fmt, lint and generate docs for all functions
+format: ## Run go fix, vet, fmt and lint for all functions
 	cd functions/go && $(MAKE) format -j$(NPROC)
 
 push: ## Push images to registry. WARN: This operation should only be done in CI environment.
