@@ -1,0 +1,9 @@
+image: ghcr.io/kptdev/krm-functions-catalog/analyze-deps
+description: Fail when a resource refers to a resource that is not in the package.
+tags:
+  - validator
+sourceURL: https://github.com/kptdev/krm-functions-catalog/tree/main/functions/go/analyze-deps
+examplePackageURLs:
+  - https://github.com/kptdev/krm-functions-catalog/tree/main/examples/analyze-deps-simple
+  - https://github.com/kptdev/krm-functions-catalog/tree/main/examples/analyze-deps-missing-references
+license: Apache-2.0

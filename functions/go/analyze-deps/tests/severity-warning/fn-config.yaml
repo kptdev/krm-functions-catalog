@@ -1,0 +1,7 @@
+apiVersion: fn.kpt.dev/v1alpha1
+kind: AnalyzeDeps
+metadata:
+  name: my-config
+  annotations:
+    config.kubernetes.io/local-config: "true"
+severity: warning
