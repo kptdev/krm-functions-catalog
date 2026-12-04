@@ -17,7 +17,7 @@ name: Build and push tagged image
 on:
   push:
     tags:
-      - "functions/*/*/v*"
+      - "functions/go/*/v*"
 
 jobs:
   build-push-release:
@@ -28,6 +28,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Setup Go
         uses: kptdev/kpt/.github/actions/setup-go-kpt@main
@@ -55,23 +57,14 @@ jobs:
           echo "Version = ${{ steps.extract.outputs.version }}"
           echo "Image name = ${{ steps.extract.outputs.image_name }}"
 
-      - name: Determine release type and push image
+      - name: Push release image tags
+        env:
+          VERSION: ${{ steps.extract.outputs.version }}
+          IMAGE_NAME: ${{ steps.extract.outputs.image_name }}
         run: |
-          VERSION="${{ steps.extract.outputs.version }}"
-          IMAGE_NAME="${{ steps.extract.outputs.image_name }}"
-
-          if [[ "${GITHUB_REF#refs/tags/}" == functions/* ]]; then
-            echo "Detected functions release"
-            cd functions/go
-            STABLE_SUFFIX=""
-            if [[ "${VERSION%%+*}" != *-* ]]; then
-              STABLE_SUFFIX=",stable"
-            fi
-            make func-push TAG=$VERSION$STABLE_SUFFIX CURRENT_FUNCTION=$IMAGE_NAME DEFAULT_CR=ghcr.io/${GITHUB_REPOSITORY}
-          else
-            echo "Tag does not match any known type, skipping."
-            exit 0
-          fi
+          TAGS=$(bash scripts/release-image-tags.sh "$IMAGE_NAME" "$VERSION")
+          make -C functions/go func-push TAG="$TAGS" EXPAND_TAGS=false \
+            CURRENT_FUNCTION="$IMAGE_NAME" DEFAULT_CR="ghcr.io/${GITHUB_REPOSITORY}"
 
       - name: Read image reference from metadata
         id: meta
