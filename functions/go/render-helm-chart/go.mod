@@ -4,8 +4,8 @@ go 1.26.9
 
 require (
 	dario.cat/mergo v1.0.2
-	github.com/kptdev/kpt/api v1.1.0
-	github.com/kptdev/krm-functions-sdk/go/fn v1.2.0
+	github.com/kptdev/kpt/api v1.1.1-pre.3
+	github.com/kptdev/krm-functions-sdk/go/fn v1.2.1
 	k8s.io/api v0.36.5
 	sigs.k8s.io/kustomize/kyaml v0.21.2
 	sigs.k8s.io/yaml v1.6.0

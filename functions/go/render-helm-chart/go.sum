@@ -57,10 +57,10 @@ github.com/inconshreveable/mousetrap v1.1.0 h1:wN+x4NVGpMsO7ErUn/mUI3vEoE6Jt13X2
 github.com/inconshreveable/mousetrap v1.1.0/go.mod h1:vpF70FUmC8bwa3OWnCshd2FqLfsEA9PFc4w1p2J65bw=
 github.com/json-iterator/go v1.1.12 h1:PV8peI4a0ysnczrg+LtxykD8LfKY9ML6u2jnxaEnrnM=
 github.com/json-iterator/go v1.1.12/go.mod h1:e30LSqwooZae/UwlEbR2852Gd8hjQvJoHmT4TnhNGBo=
-github.com/kptdev/kpt/api v1.1.0 h1:Axq0jOUhr4zK2gakivrvsG5gj1VegMCgLEKXwpAb7fE=
-github.com/kptdev/kpt/api v1.1.0/go.mod h1:0mBPvXjoxrYGyak7jyNsEuNyVD3eaZXek2fDBH+gYQA=
-github.com/kptdev/krm-functions-sdk/go/fn v1.2.0 h1:qQZ51JCrmdbmSPPnD9kSlxuh5ldolctzE02WPT6MjH0=
-github.com/kptdev/krm-functions-sdk/go/fn v1.2.0/go.mod h1:ldo19vsUwyxSmksf7kSZNMefYSgmz42OCG/ytApxJRc=
+github.com/kptdev/kpt/api v1.1.1-pre.3 h1:KUcnlgAfOtOyjq8XFQhacF7a1w9KM8AjB4IrTSHXlhE=
+github.com/kptdev/kpt/api v1.1.1-pre.3/go.mod h1:LuSVqprdt+EzdImUiuflSIVl630rxjJ6c1g/8dT+H/c=
+github.com/kptdev/krm-functions-sdk/go/fn v1.2.1 h1:BHn2fJtS4GsYyHEZmLLhWGRqJq1WlK7RdkxL3/giA8w=
+github.com/kptdev/krm-functions-sdk/go/fn v1.2.1/go.mod h1:PSLb9w2vyqIXvMlV4q1a5mOx5eCswdu0V6KR+M9vg9M=
 github.com/leanovate/gopter v0.2.11 h1:vRjThO1EKPb/1NsDXuDrzldR28RLkBflWYcU9CvzWu4=
 github.com/leanovate/gopter v0.2.11/go.mod h1:aK3tzZP/C+p1m3SPRE4SYZFGP7jjkuSI4f7Xvpt0S9c=
 github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=

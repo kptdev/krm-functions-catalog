@@ -4,8 +4,8 @@ go 1.26.9
 
 require (
 	github.com/bmatcuk/doublestar/v4 v4.10.4
-	github.com/kptdev/kpt/api v1.1.0
-	github.com/kptdev/krm-functions-sdk/go/fn v1.2.0
+	github.com/kptdev/kpt/api v1.1.1-pre.3
+	github.com/kptdev/krm-functions-sdk/go/fn v1.2.1
 	github.com/stretchr/testify v1.12.1
 	sigs.k8s.io/kustomize/kyaml v0.21.2
 )

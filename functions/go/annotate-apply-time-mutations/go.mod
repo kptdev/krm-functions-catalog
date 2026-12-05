@@ -3,8 +3,8 @@ module github.com/kptdev/krm-functions-catalog/functions/go/annotate-apply-time-
 go 1.26.9
 
 require (
-	github.com/kptdev/kpt/api v1.1.0
-	github.com/kptdev/krm-functions-sdk/go/fn v1.2.0
+	github.com/kptdev/kpt/api v1.1.1-pre.3
+	github.com/kptdev/krm-functions-sdk/go/fn v1.2.1
 	github.com/stretchr/testify v1.12.1
 	k8s.io/apimachinery v0.36.5
 	sigs.k8s.io/cli-utils v0.37.2
