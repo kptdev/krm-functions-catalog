@@ -18,8 +18,8 @@
 #
 # Creates a GitHub Release (and the semver tag on the server at GITHUB_SHA) via `gh`.
 # Release notes are scoped to functions/go/<name>/ via generate-folder-release-notes.sh.
-# Image build, short tag creation, and appending the container image to release notes are left to workflows
-# that run on tag push (e.g. after-tag-with-version.yaml, release.yaml). Use a GitHub App
+# Image build and appending the container image to release notes are left to workflows
+# that run on tag push (e.g. after-tag-with-version.yaml). Use a GitHub App
 # installation access token or PAT for GH_TOKEN in CI so those workflows are triggered;
 # GITHUB_TOKEN-created tag/release events do not start them.
 #
