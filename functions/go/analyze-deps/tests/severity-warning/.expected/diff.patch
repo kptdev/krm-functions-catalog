@@ -1,0 +1,38 @@
+diff --git a/Kptfile b/Kptfile
+index a49a99e..ba7fb6f 100644
+--- a/Kptfile
++++ b/Kptfile
+@@ -6,3 +6,33 @@ pipeline:
+   validators:
+     - image: ghcr.io/kptdev/krm-functions-catalog/analyze-deps:latest
+       configPath: fn-config.yaml
++status:
++  conditions:
++    - type: Rendered
++      status: "True"
++      reason: RenderSuccess
++  renderStatus:
++    validationSteps:
++      - image: ghcr.io/kptdev/krm-functions-catalog/analyze-deps:latest
++        exitCode: 0
++        results:
++          - message: ConfigMap "app-config" in namespace "app" not found in the package, but referenced by Deployment "web" in namespace "app"
++            severity: warning
++            resourceRef:
++              apiVersion: apps/v1
++              kind: Deployment
++              name: web
++              namespace: app
++            file:
++              path: resources.yaml
++              index: 1
++          - message: ConfigMap "settings" in namespace "app" not found in the package, but referenced by Deployment "web" in namespace "app"
++            severity: warning
++            resourceRef:
++              apiVersion: apps/v1
++              kind: Deployment
++              name: web
++              namespace: app
++            file:
++              path: resources.yaml
++              index: 1

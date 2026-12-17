@@ -1,0 +1,22 @@
+apiVersion: kpt.dev/v1
+kind: FunctionResultList
+metadata:
+  name: fnresults
+exitCode: 1
+items:
+  - image: ghcr.io/kptdev/krm-functions-catalog/analyze-deps:latest
+    stderr: 'failed to evaluate function: error: function failure'
+    exitCode: 1
+    results:
+      - message: '`FunctionConfig` is not given'
+        severity: info
+      - message: Secret "missing-secret" in namespace "app" not found in the package, but referenced by ConfigMap "consumer" in namespace "app"
+        severity: error
+        resourceRef:
+          apiVersion: v1
+          kind: ConfigMap
+          name: consumer
+          namespace: app
+        file:
+          path: resources.yaml
+          index: 3
