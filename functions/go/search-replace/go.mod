@@ -1,11 +1,11 @@
 module github.com/kptdev/krm-functions-catalog/functions/go/search-replace
 
-go 1.26.9
+go 1.26.12
 
 require (
 	github.com/bmatcuk/doublestar/v4 v4.10.4
-	github.com/kptdev/kpt/api v1.1.1-pre.3
-	github.com/kptdev/krm-functions-sdk/go/fn v1.2.1
+	github.com/kptdev/kpt/api v1.1.1
+	github.com/kptdev/krm-functions-sdk/go/fn v1.3.0
 	github.com/stretchr/testify v1.12.1
 	sigs.k8s.io/kustomize/kyaml v0.21.2
 )

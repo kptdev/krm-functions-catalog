@@ -1,11 +1,11 @@
 module github.com/kptdev/krm-functions-catalog/functions/go/gatekeeper
 
-go 1.26.9
+go 1.26.12
 
 require (
 	github.com/google/go-cmp v0.7.0
-	github.com/kptdev/kpt/api v1.1.1-pre.3
-	github.com/kptdev/krm-functions-sdk/go/fn v1.2.1
+	github.com/kptdev/kpt/api v1.1.1
+	github.com/kptdev/krm-functions-sdk/go/fn v1.3.0
 	github.com/open-policy-agent/gatekeeper/v3 v3.23.1
 	k8s.io/apimachinery v0.36.5
 	sigs.k8s.io/kustomize/kyaml v0.21.2
