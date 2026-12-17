@@ -1,6 +1,6 @@
 module github.com/kptdev/krm-functions-catalog/archived/functions/go/set-project-id
 
-go 1.25.7
+go 1.26.12
 
 require (
 	github.com/kptdev/kpt v1.0.0-beta.61

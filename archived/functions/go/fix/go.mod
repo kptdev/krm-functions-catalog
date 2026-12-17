@@ -1,6 +1,6 @@
 module github.com/kptdev/krm-functions-catalog/archived/functions/go/fix
 
-go 1.25.7
+go 1.26.12
 
 require (
 	github.com/stretchr/testify v1.10.0

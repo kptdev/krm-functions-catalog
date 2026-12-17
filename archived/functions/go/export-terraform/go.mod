@@ -1,6 +1,6 @@
 module github.com/kptdev/krm-functions-catalog/archived/functions/go/export-terraform
 
-go 1.25.7
+go 1.26.12
 
 require (
 	github.com/kptdev/krm-functions-catalog/archived/functions/go/export-terraform/thirdparty/kyaml/fnsdk v0.0.0

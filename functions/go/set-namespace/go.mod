@@ -1,6 +1,6 @@
 module github.com/kptdev/krm-functions-catalog/functions/go/set-namespace
 
-go 1.26.9
+go 1.26.12
 
 require (
 	github.com/kptdev/kpt/api v1.1.1
