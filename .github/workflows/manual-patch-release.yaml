@@ -20,8 +20,8 @@
 # - Resolves the latest functions/go/<name>/vMAJOR.MINOR.PATCH tag, bumps patch only.
 # - Creates a GitHub Release (and tag at github.sha) via `gh` using a GitHub App installation
 #   access token (not GITHUB_TOKEN), so tag push events start other workflows.
-# - Image build/push, short tag, and appending the container image line to release notes are handled
-#   by workflows triggered on the new tag (e.g. after-tag-with-version.yaml, release.yaml).
+# - Image build/push and appending the container image line to release notes are handled
+#   by workflows triggered on the new tag (e.g. after-tag-with-version.yaml).
 #
 # GitHub App setup (org or user app, installed on this repository):
 #   1. Create a GitHub App with Repository permissions: Contents (Read and write), Metadata (Read).

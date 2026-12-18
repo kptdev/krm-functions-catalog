@@ -34,12 +34,13 @@ bump_patch() {
 upgrade_from() {
   name="$1"
   old_ver="$2"
-  tag="$3"
-
-  tag_prefix=$(echo "$tag" | sed 's/\/v[^/]*$//')
+  if [[ ! "$name" =~ ^[a-z0-9][a-z0-9_-]*$ ]]; then
+    echo "Invalid function name: $name" >&2
+    return 1
+  fi
   new_ver="$(bump_patch "$old_ver")"
 
-  release_tag="$tag_prefix/$new_ver"
+  release_tag="functions/go/$name/$new_ver"
   safe_release_tag=$(printf '%q' "$release_tag")
   title="$name $new_ver"
   safe_title=$(printf '%q' "$title")

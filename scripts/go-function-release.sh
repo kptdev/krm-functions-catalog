@@ -51,10 +51,16 @@ version_array=()
 # Split TAG by commas
 IFS=',' read -ra tags <<< "$TAG"
 
+# EXPAND_TAGS=false publishes the exact plan selected by the release workflow.
+# Local builds retain the existing abbreviated version tags by default.
 # Process each tag
 for tag in "${tags[@]}"; do
     # Get versions for this tag
-    versions=$(get_versions "$tag")
+    if [[ "${EXPAND_TAGS:-true}" == "false" ]]; then
+        versions=$tag
+    else
+        versions=$(get_versions "$tag")
+    fi
     
     # Split newline-separated versions and add to all_versions array
     while IFS= read -r version; do

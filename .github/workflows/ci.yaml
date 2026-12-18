@@ -59,6 +59,13 @@ jobs:
               - 'Makefile'
               - '.github/workflows/ci.yaml'
 
+  release-policy-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check image release tag policy without publishing
+        run: bash scripts/release-image-tags-test.sh
+
   validate-metadata:
     needs: changes
     if: needs.changes.outputs.code == 'true'
@@ -126,12 +133,16 @@ jobs:
 
   ci-gate:
     name: ci
-    needs: [changes, validate-metadata, go-unit-test-ci, e2e-ci]
+    needs: [changes, release-policy-tests, validate-metadata, go-unit-test-ci, e2e-ci]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Check results
         run: |
+          if [ "${{ needs.release-policy-tests.result }}" != "success" ]; then
+            echo "Release policy tests did not succeed"
+            exit 1
+          fi
           # If no code changes, this check is not applicable, pass.
           if [ "${{ needs.changes.result }}" != "success" ]; then
             echo "changes job did not succeed"
