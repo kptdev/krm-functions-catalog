@@ -219,6 +219,7 @@ func WalkAndReplace(objects kubeobject.KubeObjects, newNs string, matchers ...st
 // VisitAll applies "visitor" function to both namespace scoped and cluster scoped resource.
 func VisitAll(objects kubeobject.KubeObjects, visitor func(origin string, currentPtr *string, idStr ...string)) {
 	VisitSpecialClusterResource(objects, visitor)
+	VisitBindingSubjects(objects, visitor)
 	VisitNamespaceResource(objects, visitor)
 }
 
@@ -258,17 +259,26 @@ func VisitSpecialClusterResource(objects kubeobject.KubeObjects, visitor func(or
 			nsPtr := new(NestedStringOrDie(o, "spec", "service", "namespace"))
 			visitor("", nsPtr)
 			SetNestedStringOrDie(&o.SubObject, *nsPtr, "spec", "service", "namespace")
-		case o.GetKind() == "ClusterRoleBinding" || o.GetKind() == "RoleBinding":
-			subjects := o.GetSlice("subjects")
-			for _, s := range subjects {
-				if namespace, found, _ := s.NestedString("namespace"); found {
-					nsPtr := &namespace
-					visitor("", nsPtr)
-					SetNestedStringOrDie(s, *nsPtr, "namespace")
-				}
-			}
 		default:
 			// skip the cluster scoped resource
+		}
+	}
+}
+
+// VisitBindingSubjects applies "visitor" function to the "namespace" field of RoleBinding and ClusterRoleBinding
+// subjects. A RoleBinding is namespace scoped, so the subjects are visited regardless of the resource scope.
+func VisitBindingSubjects(objects kubeobject.KubeObjects, visitor func(origin string, currentPtr *string, idStr ...string)) {
+	for _, o := range objects {
+		if o.GetKind() != "ClusterRoleBinding" && o.GetKind() != "RoleBinding" {
+			continue
+		}
+		subjects := o.GetSlice("subjects")
+		for _, s := range subjects {
+			if namespace, found, _ := s.NestedString("namespace"); found {
+				nsPtr := &namespace
+				visitor("", nsPtr)
+				SetNestedStringOrDie(s, *nsPtr, "namespace")
+			}
 		}
 	}
 }
