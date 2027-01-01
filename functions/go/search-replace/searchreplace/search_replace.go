@@ -1,4 +1,4 @@
-// Copyright 2026 The kpt Authors
+// Copyright 2026-2027 The kpt Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -99,8 +99,9 @@ func (sr *SearchReplace) Filter(nodes []*yaml.RNode) ([]*yaml.RNode, error) {
 
 	// compile regex once so that it can be used everywhere
 	if sr.ByValueRegex != "" {
-		// using \A and \z since they always match the start and end of the text
-		re, err := regexp.Compile(`\A` + sr.ByValueRegex + `\z`)
+		// using \A and \z since they always match the start and end of the text,
+		// the group makes them apply to every alternative of the expression
+		re, err := regexp.Compile(`\A(?:` + sr.ByValueRegex + `)\z`)
 		if err != nil {
 			return nodes, errors.Wrap(err)
 		}
@@ -253,7 +254,7 @@ func (sr *SearchReplace) matchAndReplace(node *yaml.Node, path string) error {
 	// put comment if put-comment is provided as input
 	if sr.PutComment != "" {
 		var err error
-		node.LineComment, err = resolvePattern(node.Value, sr.ByValueRegex, sr.PutComment)
+		node.LineComment, err = resolvePattern(node.Value, sr.regex, sr.PutComment)
 		if err != nil {
 			return err
 		}
@@ -264,7 +265,7 @@ func (sr *SearchReplace) matchAndReplace(node *yaml.Node, path string) error {
 		// TODO: pmarupaka Check if the new value honors the openAPI schema and/or
 		// current field type, throw error if it doesn't
 		var err error
-		node.Value, err = resolvePattern(node.Value, sr.ByValueRegex, sr.PutValue)
+		node.Value, err = resolvePattern(node.Value, sr.regex, sr.PutValue)
 		if err != nil {
 			return err
 		}
@@ -351,19 +352,15 @@ func (sr *SearchReplace) shouldPutValueByPath() bool {
 		sr.PutValue != ""
 }
 
-// resolvePattern takes the field value of a node, valueRegex provided by
-// user from by-value-regex, patternRegex provided by user from put-value/put-comment,
+// resolvePattern takes the field value of a node, valueRegex compiled from the
+// user provided by-value-regex, patternRegex provided by user from put-value/put-comment,
 // and makes best effort to derive the corresponding capture groups and resolve the pattern
 // refer to tests for expected behavior
-func resolvePattern(fieldValue, valueRegex, patternRegex string) (string, error) {
-	if valueRegex == "" {
+func resolvePattern(fieldValue string, valueRegex *regexp.Regexp, patternRegex string) (string, error) {
+	if valueRegex == nil {
 		return patternRegex, nil
 	}
-	r, err := regexp.Compile(valueRegex)
-	if err != nil {
-		return "", errors.Errorf("failed to compile input pattern %q: %s", valueRegex, err.Error())
-	}
-	captureGroup := r.FindStringSubmatch(fieldValue)
+	captureGroup := valueRegex.FindStringSubmatch(fieldValue)
 	res := patternRegex
 	for i, val := range captureGroup {
 		if i == 0 {

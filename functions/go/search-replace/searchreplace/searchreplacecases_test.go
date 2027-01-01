@@ -1,4 +1,4 @@
-// Copyright 2026 The kpt Authors
+// Copyright 2026-2027 The kpt Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -810,6 +810,71 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: my-example-app
+`,
+	},
+	{
+		name: "ensure no match on partial values with regex alternation",
+		config: `
+data:
+  by-value-regex: dev|test
+  put-value: prod
+`,
+		input: `
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  env: dev
+  team: developers
+  image: nginx:latest
+`,
+		out: `${filePath}
+fieldPath: data.env
+value: prod
+
+Mutated 1 field(s)
+`,
+		expectedResources: `
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  env: prod
+  team: developers
+  image: nginx:latest
+`,
+	},
+	{
+		name: "resolve capture groups from the match of the entire value",
+		config: `
+data:
+  by-path: data.target
+  by-value-regex: (.*)/(v1|v1beta1)
+  put-value: ${2}
+`,
+		input: `
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  target: apps/v1beta1
+`,
+		out: `${filePath}
+fieldPath: data.target
+value: v1beta1
+
+Mutated 1 field(s)
+`,
+		expectedResources: `
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  target: v1beta1
 `,
 	},
 }
